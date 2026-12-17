@@ -184,13 +184,15 @@ class ShellRunner(
     private fun killProcessTree(process: Process?) {
         if (process == null) return
         try {
-            val pid = process.pid()
-            val descendants = collectDescendants(pid)
-            if (descendants.isNotEmpty()) {
-                try {
-                    val cmd = "kill -9 ${descendants.joinToString(" ")} 2>/dev/null"
-                    ProcessBuilder(shellPath, "-c", cmd).start().waitFor()
-                } catch (_: Throwable) {
+            val pid = pidOf(process)
+            if (pid != null) {
+                val descendants = collectDescendants(pid)
+                if (descendants.isNotEmpty()) {
+                    try {
+                        val cmd = "kill -9 ${descendants.joinToString(" ")} 2>/dev/null"
+                        ProcessBuilder(shellPath, "-c", cmd).start().waitFor()
+                    } catch (_: Throwable) {
+                    }
                 }
             }
             process.destroyForcibly()
@@ -200,6 +202,24 @@ class ShellRunner(
             } catch (_: Throwable) {
             }
         }
+    }
+
+    /** Process.pid() is not part of Android's public API; use reflection best-effort. */
+    private fun pidOf(process: Process): Long? {
+        try {
+            val method = process.javaClass.getMethod("pid")
+            val value = method.invoke(process)
+            if (value is Number) return value.toLong()
+        } catch (_: Throwable) {
+        }
+        try {
+            val field = process.javaClass.getDeclaredField("pid")
+            field.isAccessible = true
+            val value = field.get(process)
+            if (value is Number) return value.toLong()
+        } catch (_: Throwable) {
+        }
+        return null
     }
 
     private fun collectDescendants(pid: Long): List<Long> {
