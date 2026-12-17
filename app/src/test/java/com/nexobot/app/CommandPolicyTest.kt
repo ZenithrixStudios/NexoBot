@@ -85,7 +85,7 @@ class CommandPolicyTest {
             "tar -xf archive.tar",
             "sh script.sh",
             "./run.sh",
-            "export PATH=/tmp:$PATH"
+            "export PATH=/tmp:\$PATH"
         ).forEach { cmd ->
             val d = CommandPolicy.evaluateCommand(cmd)
             assertTrue("expected allowed: $cmd", d.allowed)
