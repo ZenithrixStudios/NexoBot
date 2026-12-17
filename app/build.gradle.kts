@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.nexobot.app"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.nexobot.app"
