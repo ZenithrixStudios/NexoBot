@@ -119,7 +119,9 @@ class ShellRunner(
             }
 
             val finishedProcess = withTimeoutOrNull(timeoutMs.coerceAtLeast(1000L)) {
-                started.waitFor()
+                while (started.isAlive) {
+                    kotlinx.coroutines.delay(50L)
+                }
                 true
             }
             if (finishedProcess == null) {

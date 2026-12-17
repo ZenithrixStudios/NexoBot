@@ -145,7 +145,7 @@ object CommandPolicy {
             // chmod/chown recursive
             if (cmd == "chmod" || cmd == "chown") {
                 val recursive = args.any { a ->
-                    a == "--recursive" || (a.startsWith("-") && !a.startsWith("--") && a.contains('R'))
+                    a == "--recursive" || (a.startsWith("-") && !a.startsWith("--") && a.contains('r'))
                 }
                 if (recursive) {
                     highReasons += "Recursive permission/ownership change detected"
